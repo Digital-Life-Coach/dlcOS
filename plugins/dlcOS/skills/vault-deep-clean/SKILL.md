@@ -55,7 +55,7 @@ Default is **report-only** (scan only). `--apply` enables phases 2–3. `--modul
 
 - **A restore point exists.**
   - Vault is a git repo → working tree committed, or make a `deep-clean-checkpoint` commit first.
-  - No git → the backup recorded by setup (`<!-- dlcOS:backup -->` marker) must have run within the last 24 hours. Check it (macOS Time Machine: `tmutil latestbackup`; otherwise ask the user to confirm the date). If you can't confirm it, **apply only moves** (reversible from the manifest). No content edits.
+  - No git → the backup recorded by setup (`<!-- dlcOS:backup -->` marker) must have finished after the last change to every file the apply will edit. Check it (macOS Time Machine: compare the `tmutil latestbackup` timestamp with each target file's modification time; otherwise ask the user to confirm the backup date). If you can't confirm it, **apply only moves** (reversible from the manifest). No content edits.
 - `${ARCHIVE_ROOT}` exists, is writable, and is **not inside `${VAULT_ROOT}`**.
 - **The archive is not indexed.** If the vault has the `<!-- dlcOS:librarian-index -->` marker, read `~/.librarian/sources.json` and confirm no registered source path contains `${ARCHIVE_ROOT}`. The librarian index has no working exclusion: the `exclude` key in `sources.json` is ignored on rebuild, and dot-folders are not skipped. The only thing that keeps a folder out of the index is sitting outside every registered path. A client who registered `~/Documents` instead of the vault would index the archive. If so, stop and tell the coach.
 - Hard cap: no module touches more than 200 files in one apply without a fresh approval round.

@@ -122,14 +122,15 @@ done
 ```bash
 writes=$(find "$VAULT_ROOT" -name '*.md' -mtime -1 \
   -not -path '*/.git/*' -not -path '*/.obsidian/*' \
-  -not -path '*/.stversions/*' -not -path '*/.stfolder/*' 2>/dev/null | wc -l)
+  -not -path '*/.stversions/*' -not -path '*/.stfolder/*' \
+  -not -name 'vault-lint-*.md' 2>/dev/null | wc -l)
 ```
 
 **Verdict:**
 - `real > 0 && writes == 0` → **flag it**: "N session(s) in the last 24h, 0 vault writes — memory is not forming." Include the date of the most recent `.md` modification anywhere in the vault so the reader sees how long the drought has run.
 - `real == 0` → idle, fine. `writes > 0` → forming, fine. Report the counts either way.
 
-**Always report-only** (both modes) — this rule diagnoses; the fix is behavioral (the per-turn write obligation in the client's `CLAUDE.md`/`AGENTS.md`), not something this agent can edit into place. Note: the lint log this agent writes in report-only mode counts as tomorrow's write — that's fine; the check is about the trailing window, not a live probe.
+**Always report-only** (both modes) — this rule diagnoses; the fix is behavioral (the per-turn write obligation in the client's `CLAUDE.md`/`AGENTS.md`), not something this agent can edit into place. Invariant: the write count must not depend on this agent's own output, so the `find` excludes `vault-lint-*.md`. Add any new artifact this agent or vault-sweep writes to that exclusion.
 
 ---
 
