@@ -14,6 +14,10 @@ vault-specific path, name and rule removed. Checks:
   sessions   "Session Context" blocks holding more than --session-max dated entries
   dupes      the same long line in 2+ instruction files
 
+Loss check (after a slim pass): `--loss-check <before> <after...>` confirms every non-blank line of
+the saved original appears in at least one of the after files (the slimmed file plus the
+destination files). Whitespace is normalized; a reworded line counts as missing. Exit 1 = loss.
+
 Vault root: --vault, else $VAULT_ROOT, else the `<!-- dlcOS:vault-root --> /path` marker in
 ./CLAUDE.md or ./AGENTS.md. Exit 0 = ran, 2 = a check crashed (never a clean pass).
 """
@@ -270,6 +274,26 @@ def check_dupes(ctx: Ctx, files: list[Path], min_chars: int = 80) -> list[dict]:
     return out
 
 
+# ------------------------------------------------------------ loss check ----
+
+def _squash(line: str) -> str:
+    return re.sub(r"\s+", " ", line).strip()
+
+
+def loss_check(before: Path, afters: list[Path]) -> list[tuple[int, str]]:
+    """Return (line number, text) for each non-blank line of `before` found in none of `afters`."""
+    have = set()
+    for a in afters:
+        for line in a.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.strip():
+                have.add(_squash(line))
+    lost = []
+    for n, line in enumerate(before.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        if line.strip() and _squash(line) not in have:
+            lost.append((n, line.strip()))
+    return lost
+
+
 # ------------------------------------------------------------------ main ----
 
 def run(root: Path, global_md: Path | None = None, memory_index: Path | None = None,
@@ -345,8 +369,25 @@ def main(argv=None) -> int:
     ap.add_argument("--memory-index", help="a memory index file to include in link/INFERRED/dupe checks")
     ap.add_argument("--inferred-days", type=int, default=30)
     ap.add_argument("--session-max", type=int, default=3)
+    ap.add_argument("--loss-check", nargs="+", metavar="FILE",
+                    help="BEFORE AFTER [AFTER...]: list lines of BEFORE missing from every AFTER file")
     ap.add_argument("--json", metavar="PATH", help="also write the full result as JSON")
     a = ap.parse_args(argv)
+    if a.loss_check:
+        if len(a.loss_check) < 2:
+            raise SystemExit("--loss-check needs BEFORE and at least one AFTER file")
+        paths = [Path(f).expanduser() for f in a.loss_check]
+        for f in paths:
+            if not f.is_file():
+                raise SystemExit(f"loss check: not a file: {f}")
+        lost = loss_check(paths[0], paths[1:])
+        if lost:
+            print(f"LOSS: {len(lost)} line(s) of {paths[0]} appear in none of the after files:")
+            for n, t in lost:
+                print(f"  line {n}: {t[:160]}")
+            return 1
+        print(f"OK: every non-blank line of {paths[0]} appears in the after files.")
+        return 0
     root = resolve_root(a.vault, Path.cwd())
     g = Path(a.global_md).expanduser() if a.global_md else None
     m = Path(a.memory_index).expanduser() if a.memory_index else None

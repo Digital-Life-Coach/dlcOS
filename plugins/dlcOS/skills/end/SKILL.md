@@ -29,6 +29,8 @@ That path is `${VAULT_ROOT}` for the rest of this skill. If the line is missing,
 
 ## Step 1: Generate Session Summary
 
+Run `date '+%Y-%m-%d %H:%M'` first and take every date and time in this skill from its output: the `Updated:` stamp, the daily note's filename, the Session Context links. Don't guess the date from the conversation; a session can run past midnight.
+
 Ask yourself:
 
 > "Summarize this session. What decisions did we make? What's still unresolved? What context would a fresh conversation need to continue where we left off?"
@@ -67,6 +69,10 @@ Scan the summary from Step 1. For each item that is a **permanent rule, architec
 - New preferences about how Claude should work → save as a memory (feedback type) if the system supports it
 
 "Durable" means: a future session would need this and it won't be obvious from reading the files.
+
+**Re-read before you write.** Another session may have changed the same `CLAUDE.md` or Wiki page since you last read it. Read the file again right before each write, and edit the part you mean to change; never write back a copy you loaded earlier in the session.
+
+**A lesson goes in as a rule, not a story.** In a `CLAUDE.md`, write at most two sentences plus a pointer. The dated account (what broke, how it was found) goes to today's daily note.
 
 Before moving to Step 3, explicitly answer: "Did this session produce any durable knowledge? If yes, where did I write it?" If the answer is "no durable knowledge this session," state that — don't skip the question.
 
@@ -117,6 +123,8 @@ Read the `## Pending Plans` section in CLAUDE.md. If any entry is older than 14 
 
 Do NOT remove entries here — only `/dlcOS:resume-plan` removes them on successful completion. This is a visibility check only.
 
+**Refresh the summary of any plan this session worked on.** For each plan file in `${VAULT_ROOT}/Reference/Plans/` that this session changed or advanced, rewrite its frontmatter `summary:` line in the format `/dlcOS:save-plan` defines (goal, `Last (date): what happened`, `Next: the next step and who it waits on`). Insert the line after `status:` if it's missing.
+
 ### Unsaved / partial plan check
 
 Two cases trigger `/dlcOS:save-plan` before continuing:
@@ -135,15 +143,23 @@ Only run if the current working directory is inside `${VAULT_ROOT}`.
 Scan `${VAULT_ROOT}/Inbox/Reading List/*.md` for any file whose frontmatter has `Status: Read` (case-insensitive). For each match:
 
 1. Move it to `${VAULT_ROOT}/Wiki/Articles/`
-2. If a file with the same name already exists, append `-<YYYYMMDD>` to the incoming filename
+2. If a file with the same name already exists, append `-<YYYYMMDD>` to the incoming filename (then `-2`, `-3` if that exists too)
 3. Log the moves in a single bullet under the daily note's session block (e.g. `**Read sweep:** 3 articles → Wiki/Articles/`)
+
+**Never move a file onto an existing one.** A plain `mv` silently replaces the file already there, and a vault without git has no way back. Every move in any dlcOS skill checks the destination first and uses `mv -n` as a second guard.
 
 ```bash
 VAULT_ROOT="<resolved above>"
+DEST="${VAULT_ROOT}/Wiki/Articles"
+mkdir -p "$DEST"
 for f in "${VAULT_ROOT}/Inbox/Reading List"/*.md; do
   [ -f "$f" ] || continue
-  awk '/^---$/{n++; next} n==1 && tolower($0) ~ /^status:[[:space:]]*read[[:space:]]*$/ {found=1} END{exit !found}' "$f" && \
-    mv "$f" "${VAULT_ROOT}/Wiki/Articles/$(basename "$f")"
+  awk '/^---$/{n++; next} n==1 && tolower($0) ~ /^status:[[:space:]]*read[[:space:]]*$/ {found=1} END{exit !found}' "$f" || continue
+  name=$(basename "$f" .md); target="$DEST/$name.md"
+  [ -e "$target" ] && target="$DEST/$name-$(date +%Y%m%d).md"
+  i=2; while [ -e "$target" ]; do target="$DEST/$name-$(date +%Y%m%d)-$i.md"; i=$((i+1)); done
+  mv -n "$f" "$target"
+  [ -e "$f" ] && echo "⚠ not moved (destination appeared): $f"
 done
 ```
 
@@ -172,7 +188,24 @@ Use this format:
 - [list key files changed]
 ```
 
-**Append, don't overwrite.** Multiple sessions will each add their own block to the same daily note. Use `---` as a separator between session blocks.
+**Append, don't overwrite.** Multiple sessions will each add their own block to the same daily note. Use `---` as a separator between session blocks. Open the file in append mode (`>>` in shell, `"a"` in Python), never write mode, and test whether it exists inside the same command that writes: another session's `/dlcOS:end` can create it a minute after you last looked. A "create the file" step that writes the whole file wipes out that session's block.
+
+---
+
+## Step 4b: Choice Check (lite)
+
+List the choices you made on the user's behalf this session where their instruction was silent: a default you picked, a file you chose to edit, a reading of an ambiguous request, something you skipped. Leave out choices the user made or confirmed.
+
+For each one, ask: would the user be surprised or unhappy to find out later? Flag a choice if it touched **money, outgoing mail or messages, someone else's records, an outside service or account, or anything that deletes or overwrites**, or if a wrong guess would be costly to undo.
+
+Append to the daily note's session block:
+
+```markdown
+**Choices I made for you:**
+- [choice] (why) [⚠ worth a look]
+```
+
+Keep it to the five most important. Then tell the user only about the flagged ones, one line each, and ask whether any should change. If none are flagged, say nothing in chat; the list in the daily note is enough. This step changes nothing; it only reports.
 
 ---
 
@@ -204,9 +237,21 @@ IN_WORKTREE=0
 
 Commit only what this session wrote. Concurrent sessions can write to the same main; if `git status` shows files this session didn't touch, **stage only the files this session wrote** (the daily note, CLAUDE.md updates, anything Step 2 routed). Do not blanket `git add -A` when other sessions may be mid-flight.
 
+If you can't tell whether a changed file is yours, leave it out. Claiming another session's half-finished work is worse than leaving one of yours for the next commit.
+
 ```bash
 # Stage the specific paths this session wrote (substitute the actual list)
 git add Reference/Dailies/YYYY-MM-DD.md path/to/CLAUDE.md ...
+
+# Closed-plan guard: a plan already in Reference/Plans/completed/ must never
+# come back at the top level, where it would read as live work again.
+for f in $(git diff --cached --name-only --diff-filter=AM -- 'Reference/Plans/*.md'); do
+  b=$(basename "$f")
+  [ "$f" = "Reference/Plans/$b" ] && [ -f "$REPO_ROOT/Reference/Plans/completed/$b" ] || continue
+  git restore --staged -- "$f"
+  echo "⚠ unstaged $f: a closed copy exists in completed/. Tell the user; don't commit it."
+done
+
 git diff --cached --quiet || git commit -m "end: <brief session description>"
 ```
 

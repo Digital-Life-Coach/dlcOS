@@ -35,3 +35,4 @@ yarn-error.log*
 # NOT plugins/dlcOS/agents/ (the shipped, distributed agents — a bare `agents/`
 # pattern matches a dir of that name at ANY depth and would hide shipped agents).
 /agents/
+__pycache__/

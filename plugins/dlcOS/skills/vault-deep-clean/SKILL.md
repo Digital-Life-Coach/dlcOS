@@ -73,7 +73,7 @@ For each candidate, find inbound references: wikilinks, markdown relative links,
 
 A link from live authority means the file is not dead. That is a finding, not a link to fix.
 
-**How to evict:** move (never copy, never delete) to `${ARCHIVE_ROOT}/<same relative path>`. Append one row to `${VAULT_ROOT}/Reference/Archive Manifest.md` (create it on first eviction): original path, date, reason, inbound-link count. Rewrite remaining tier-2 links to the plain text `ARCHIVED: <original/relative/path.md>`. The marker is deliberately not a link: Obsidian shows nothing broken, and the `dlcOS:vault-hygiene` agent knows to skip it. The manifest stays in the vault so a search still finds that the file exists.
+**How to evict:** move (never copy, never delete) to `${ARCHIVE_ROOT}/<same relative path>`. If a file already sits at that path, stop and ask; never move onto it (use `mv -n`, then check the source is gone). Append one row to `${VAULT_ROOT}/Reference/Archive Manifest.md` (create it on first eviction): original path, date, reason, inbound-link count. Rewrite remaining tier-2 links to the plain text `ARCHIVED: <original/relative/path.md>`. The marker is deliberately not a link: Obsidian shows nothing broken, and the `dlcOS:vault-hygiene` agent knows to skip it. The manifest stays in the vault so a search still finds that the file exists.
 
 **Never evict:** anything under a `baseline/` folder; `Reference/Dailies/YYYY-MM-DD.md` session notes (they stay in the vault for good, and `/dlcOS:monthly-review` reads them); `Wiki/Knowledge/about-me.md` and `settings-memory-block.md`; anything you cannot positively identify.
 

@@ -45,7 +45,9 @@ Default to (c) and critique-then-execute if the user says "just save it."
 
 Write to: `${VAULT_ROOT}/Reference/Plans/YYYY-MM-DD-<slug>.md`
 
-Use today's date from the system context. If a file with that path already exists, append `-2`, `-3`, etc.
+Run `date '+%Y-%m-%d %H:%M'` first and use its output for the filename, `created:` and every other time you write. Don't take the date from the conversation; a long session can cross midnight. If a file with that path already exists, append `-2`, `-3`, etc.
+
+**On `summary:`** — one line a person can read without opening the plan: `summary: "<goal in a few words>. Last (YYYY-MM-DD): <what this session did>. Next: <the concrete next step, and who it waits on>."` Two to five short sentences, the first able to stand alone. Double-quoted, no inner double quotes. `/dlcOS:resume-plan` and `/dlcOS:end` rewrite it each time the plan moves.
 
 The file MUST follow this schema. Sections §1, §3, §4, §5, §7, and §10 are **mandatory** — write them even if sparse. Sections §6, §8, and §9 are optional: omit the heading entirely if there is genuinely nothing to say. The future agent relies on the mandatory sections being present.
 
@@ -59,6 +61,7 @@ author_model: <model id from environment, e.g. claude-opus-4-7>
 audience: <fresh-opus | fresh-sonnet | any>
 mode: <critique-then-execute | execute>
 status: pending
+summary: "<goal>. Last (YYYY-MM-DD): <what happened>. Next: <next step, who it waits on>."
 completion: <0-100 in 5% chunks — estimate at save time>
 ---
 
