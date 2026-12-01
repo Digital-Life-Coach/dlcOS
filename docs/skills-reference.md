@@ -56,7 +56,7 @@ Every dlcOS skill, what it does, when to use it, what it produces. Skim once; co
 
 ## `/dlcOS:weekly-review`
 
-**What it does.** Guided GTD weekly review. Pre-flight data gather, inbox processing, project sweep, task sweep, someday review, weekly wrap. Optional Google Calendar pull if you've opted in.
+**What it does.** Guided GTD weekly review. Pre-flight data gather, inbox processing, project sweep, a short task sweep (at most eight tasks that need you, not the whole list), someday review, weekly wrap. Optional Google Calendar pull if you've opted in.
 
 **When to use it.** Fridays are the canonical day, but any once-a-week cadence works. Use `--quick` for a 30-minute tactical version when you're crunched.
 
@@ -109,6 +109,8 @@ Every dlcOS skill, what it does, when to use it, what it produces. Skim once; co
 
 **What it produces.** A health report; safe link fixes applied in place.
 
+**Bloated instruction files.** It also measures your `CLAUDE.md` and `AGENTS.md` files and flags ones that have grown long or filled up with stories of past sessions. Ask for the *slim pass* and it proposes, file by file, which parts to keep as short rules and which to move into a `History.md` next to them. Nothing is deleted, nothing changes without your yes, and a check confirms every line still exists somewhere afterwards.
+
 ---
 
 ## `/dlcOS:vault-sweep`
@@ -126,6 +128,26 @@ Every dlcOS skill, what it does, when to use it, what it produces. Skim once; co
 **When to use it.** When `/dlcOS:monthly-review` says it has been more than six months. Your coach runs it with you. It only reports unless run with `--apply`, and nothing changes without your yes.
 
 **What it produces.** `Reference/Deep Clean - YYYY-MM-DD.md`, compared against the last run's report.
+
+---
+
+## `/dlcOS:careful`
+
+**What it does.** Turns on a safety check for the rest of the conversation. Before the AI runs a command that could permanently destroy work (deleting a folder, force-pushing, discarding unsaved changes, wiping a database table), it stops, says what the command would do, and waits for your call. Clearing build folders like `node_modules` is allowed without a warning.
+
+**When to use it.** When you're working on a live website, a shared system, or anything hard to undo.
+
+**Worth knowing.** In Claude Code the check is enforced by a hook. In Codex it is an instruction the AI follows, not a hard block. Adapted from gstack (MIT licence).
+
+---
+
+## `/dlcOS:cross-review`
+
+**What it does.** Gets a second opinion on a code change or a saved plan before you call it done. A different AI reviews it read-only (Codex if you're in Claude Code and have it installed, Claude if you're in Codex); otherwise a fresh assistant with no memory of the work does it. The main assistant then checks every finding and tells you only the ones that hold up.
+
+**When to use it.** Before you rely on a change that matters, or before you start a big plan.
+
+**Cost.** It uses your plan's usage. It changes nothing.
 
 ---
 

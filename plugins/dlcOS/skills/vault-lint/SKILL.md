@@ -30,7 +30,53 @@ python3 "<plugin dir>/skills/vault-lint/scripts/claude_md_lint.py" --vault "${VA
 
 `VAULT_ROOT` comes from the `dlcOS:vault-root` marker, as in step 1. It ranks CLAUDE.md/AGENTS.md files by size, estimates startup load per launch folder, flags sections that read as dated incident write-ups, dead links and paths, `INFERRED` markers older than 30 days, Session Context blocks over 3 entries, and duplicate lines. Exit 2 means a check crashed: say so, never call it clean.
 
-Present the report. For each flagged write-up section, propose a one- or two-sentence rule to keep in place and a destination file for the story. Edit only what the user approves, and migrate the text before cutting it. The story-share number runs low: use it to pick files to read, not to size a move.
+Present the report. For each flagged write-up section, propose a one- or two-sentence rule to keep in place and a destination file for the story. Edit only what the user approves, and migrate the text before cutting it. The full procedure (approval per file, restore point, loss check) is the Slim pass below. The story-share number runs low: use it to pick files to read, not to size a move.
+
+## Slim pass (opt-in)
+
+Run only when the user asks ("slim my CLAUDE.md", "why is this so big") or when the lint ranks a file as large and the user agrees to look. Never run it as part of the default check. Report first, edit only with approval.
+
+**1. Report.** Take the largest files from the lint (default: the 3 biggest, plus any named in a write-up finding). For each, read it in full, then sort every `## ` section into one class:
+
+- **RULE:** a standing instruction an agent needs before acting here. Keep.
+- **REFERENCE:** facts looked up (paths, commands, IDs). Keep.
+- **WRITE-UP:** a dated story of how a rule was learned (found, broke, fixed). Propose a move.
+- **SESSION-LOG:** session history or changelog. Propose trimming to the newest few entries and moving the rest.
+- **STALE:** no longer true. Only with evidence you can quote from disk. No evidence, no STALE.
+- **DUPLICATE:** the same rule already in a parent instruction file. Name where.
+
+Check your section byte totals against `wc -c`; if they are off by more than 5%, you did not read the whole file, so say so and do not report a movable total. For each WRITE-UP, write the exact kept text (the rule in at most two sentences, plus a pointer to the destination) and name the destination: the folder's `History.md`, or its `CHANGELOG.md` or `SESSIONS.md` if one exists. Standing rules, gates and open decisions stay in the instruction file even when they sit inside a story: move the story around them. A rule the user never decided keeps or gets an `INFERRED YYYY-MM-DD, unconfirmed` tag.
+
+Where the harness has subagents, the sorting of large files can go to read-only subagents (one to three files each); otherwise do it inline. Label each claim Supported (quote it), Inferred or Unverifiable.
+
+**2. Approve, one file at a time.** Show each file's table, the kept text and the destination, then ask for a clear yes for that file. Use `AskUserQuestion` if the harness has it, otherwise plain chat. One yes covers one file only. No answer means no edit. Personal writing (journals, family notes) is never touched even if its instruction file is flagged.
+
+**3. Restore point.** Before the first edit, confirm one exists, as `/dlcOS:vault-deep-clean` requires:
+
+- Vault is a git repo: the working tree is committed, or you make a checkpoint commit first (with the user's OK).
+- No git: confirm a backup finished after the last change to every file you will edit (see the `<!-- dlcOS:backup -->` marker from setup). If you cannot confirm it, apply **only moves** the user approved: text copied to its destination, and no content edits to the instruction file beyond replacing the moved section with its pointer. Say this limit out loud.
+
+Also copy each file to be edited to a scratch location. The loss check needs the original.
+
+**4. Apply: move, never delete.**
+
+- Write the full original section, verbatim, to the destination first (append under a dated heading; create `History.md` if none exists). Re-read the destination to confirm it landed whole.
+- Then replace the section in the instruction file with the approved kept text. Use the approved wording as is.
+- No text is ever deleted. A line leaves the instruction file only by landing in the destination.
+
+**5. Loss check, every edited file:**
+
+```bash
+python3 "<plugin dir>/skills/vault-lint/scripts/claude_md_lint.py" --loss-check <saved original> <edited CLAUDE.md> <destination file> [<more destinations>]
+```
+
+It confirms every non-blank line of the saved original appears in the edited file or a destination (whitespace ignored). Exit 1 lists the missing lines: put each back where it belongs, or into the destination, and re-run until it prints OK. Do not report the file done before that.
+
+**6. Re-run the lint** and report startup load before and after. Do not commit; leave that to the user or the end-of-session routine.
+
+### Memory index files
+
+If the vault has a memory index (a `MEMORY.md`-style list of pointers; pass it as `--memory-index`), the slim pass covers it for **dead pointers only**. For each dead pointer the lint reports, propose the corrected path, or removal of the line if the target is truly gone. Apply only approved fixes, under the same restore-point rule. Never move, shorten or delete the content of memory files or their shards, and never name a memory file in a deletion prompt before reading its full text.
 
 ## Notes
 

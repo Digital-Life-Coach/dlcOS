@@ -85,5 +85,33 @@ class Lint(unittest.TestCase):
         self.assertIn("Startup load", p.stdout)
 
 
+class LossCheck(unittest.TestCase):
+    def _files(self, d, before, after, dest):
+        out = []
+        for name, text in (("before.md", before), ("after.md", after), ("History.md", dest)):
+            f = Path(d) / name
+            f.write_text(text)
+            out.append(f)
+        return out
+
+    def test_moved_text_passes(self):
+        import tempfile
+        before = "# T\n\n## Bug\n\nFound 2026-01-01 the cache broke.\n  Fixed   2026-01-02 it.\n"
+        with tempfile.TemporaryDirectory() as d:
+            b, a, h = self._files(d, before, "# T\n\nRule: clear the cache. See History.md\n",
+                                  "## Bug\n\nFound 2026-01-01 the cache broke.\nFixed 2026-01-02 it.\n")
+            self.assertEqual(L.loss_check(b, [a, h]), [])
+            self.assertEqual(L.main(["--loss-check", str(b), str(a), str(h)]), 0)
+
+    def test_dropped_line_fails(self):
+        import tempfile
+        before = "# T\n\nkeep me\ndrop me silently\n"
+        with tempfile.TemporaryDirectory() as d:
+            b, a, h = self._files(d, before, "# T\nkeep me\n", "other\n")
+            lost = L.loss_check(b, [a, h])
+            self.assertEqual([t for _, t in lost], ["drop me silently"])
+            self.assertEqual(L.main(["--loss-check", str(b), str(a), str(h)]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

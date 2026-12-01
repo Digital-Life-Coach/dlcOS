@@ -55,7 +55,7 @@ Default is **report-only** (scan only). `--apply` enables phases 2–3. `--modul
 
 - **A restore point exists.**
   - Vault is a git repo → working tree committed, or make a `deep-clean-checkpoint` commit first.
-  - No git → the backup recorded by setup (`<!-- dlcOS:backup -->` marker) must have run within the last 24 hours. Check it (macOS Time Machine: `tmutil latestbackup`; otherwise ask the user to confirm the date). If you can't confirm it, **apply only moves** (reversible from the manifest). No content edits.
+  - No git → the backup recorded by setup (`<!-- dlcOS:backup -->` marker) must have finished after the last change to every file the apply will edit. Check it (macOS Time Machine: compare the `tmutil latestbackup` timestamp with each target file's modification time; otherwise ask the user to confirm the backup date). If you can't confirm it, **apply only moves** (reversible from the manifest). No content edits.
 - `${ARCHIVE_ROOT}` exists, is writable, and is **not inside `${VAULT_ROOT}`**.
 - **The archive is not indexed.** If the vault has the `<!-- dlcOS:librarian-index -->` marker, read `~/.librarian/sources.json` and confirm no registered source path contains `${ARCHIVE_ROOT}`. The librarian index has no working exclusion: the `exclude` key in `sources.json` is ignored on rebuild, and dot-folders are not skipped. The only thing that keeps a folder out of the index is sitting outside every registered path. A client who registered `~/Documents` instead of the vault would index the archive. If so, stop and tell the coach.
 - Hard cap: no module touches more than 200 files in one apply without a fresh approval round.
@@ -73,7 +73,7 @@ For each candidate, find inbound references: wikilinks, markdown relative links,
 
 A link from live authority means the file is not dead. That is a finding, not a link to fix.
 
-**How to evict:** move (never copy, never delete) to `${ARCHIVE_ROOT}/<same relative path>`. Append one row to `${VAULT_ROOT}/Reference/Archive Manifest.md` (create it on first eviction): original path, date, reason, inbound-link count. Rewrite remaining tier-2 links to the plain text `ARCHIVED: <original/relative/path.md>`. The marker is deliberately not a link: Obsidian shows nothing broken, and the `dlcOS:vault-hygiene` agent knows to skip it. The manifest stays in the vault so a search still finds that the file exists.
+**How to evict:** move (never copy, never delete) to `${ARCHIVE_ROOT}/<same relative path>`. If a file already sits at that path, stop and ask; never move onto it (use `mv -n`, then check the source is gone). Append one row to `${VAULT_ROOT}/Reference/Archive Manifest.md` (create it on first eviction): original path, date, reason, inbound-link count. Rewrite remaining tier-2 links to the plain text `ARCHIVED: <original/relative/path.md>`. The marker is deliberately not a link: Obsidian shows nothing broken, and the `dlcOS:vault-hygiene` agent knows to skip it. The manifest stays in the vault so a search still finds that the file exists.
 
 **Never evict:** anything under a `baseline/` folder; `Reference/Dailies/YYYY-MM-DD.md` session notes (they stay in the vault for good, and `/dlcOS:monthly-review` reads them); `Wiki/Knowledge/about-me.md` and `settings-memory-block.md`; anything you cannot positively identify.
 

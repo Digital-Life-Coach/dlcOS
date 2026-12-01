@@ -59,6 +59,9 @@ Output the critique as:
 ```markdown
 ## Critique of <slug>
 
+### Plan at a glance
+(5-10 lines, written first: the goal in one sentence, then the plan's numbered steps with `[x]`/`[ ]` status and a few words each, using the plan's own step numbers. Every later point cites these numbers, so the user can follow "step 2" without opening the plan.)
+
 ### What holds up
 - <point — why it's solid>
 
@@ -89,6 +92,7 @@ Once the user has responded to the critique:
    - Update the step in the file: prepend `[x]` if it's a checklist item, or add a `> Done YYYY-MM-DD HH:MM — <note>` line under the step.
    - If a step fails, STOP. Do not silently improvise — report what failed, what you tried, and ask the user how to proceed (multiple-choice).
 4. Honor the user's standing rules from the project CLAUDE.md: surgical changes, ask before destructive ops, no `--no-verify`, no force-push to main, etc.
+5. **Before you stop, even mid-plan,** run `date +%Y-%m-%d` and rewrite the frontmatter `summary:` line in the format `/dlcOS:save-plan` defines: goal, `Last (<today>): <what this session did>`, `Next: <next step, who it waits on>`. Insert it after `status:` if missing.
 
 ---
 
