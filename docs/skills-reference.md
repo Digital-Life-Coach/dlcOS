@@ -56,7 +56,7 @@ Every dlcOS skill, what it does, when to use it, what it produces. Skim once; co
 
 ## `/dlcOS:weekly-review`
 
-**What it does.** Guided GTD weekly review. Pre-flight data gather, inbox processing, project sweep, task sweep, someday review, weekly wrap. Optional Google Calendar pull if you've opted in.
+**What it does.** Guided GTD weekly review. Pre-flight data gather, inbox processing, project sweep, a short task sweep (at most eight tasks that need you, not the whole list), someday review, weekly wrap. Optional Google Calendar pull if you've opted in.
 
 **When to use it.** Fridays are the canonical day, but any once-a-week cadence works. Use `--quick` for a 30-minute tactical version when you're crunched.
 

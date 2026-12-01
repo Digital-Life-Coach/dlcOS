@@ -147,11 +147,15 @@ Initialize a decisions collector.
 
 ### 2a. Task sweep
 
-Walk through `${VAULT_ROOT}/Action/TASKS.md` section by section: P1 → P2 → P3.
+**Don't walk the whole task list.** Going item by item through every open task is long and tiring, and most tasks need no decision this week. Read `${VAULT_ROOT}/Action/TASKS.md`, skip checked items (handled in pre-flight), and pick **at most eight** open tasks that need the user, each with a proposed action and one line of evidence:
 
-Skip checked items (handled in pre-flight).
+- **Urgent:** a date in the next 14 days, someone waiting on the user, or money at stake.
+- **Neglected:** the oldest tasks, or ones that keep getting put off, that still matter. Propose do it, demote it, or drop it.
+- **Priority change:** a P1 list that has grown too long to mean anything, a P2 or P3 that events have made urgent, or a task that looks already done.
 
-For each unchecked task, present:
+Present them in one list and ask once which proposed actions to apply (a multi-select if the harness has one, otherwise a numbered list the user answers by number). A task the user doesn't pick means no change. Collect the picks; don't apply them yet.
+
+If the user asks for the full walk instead ("go through all of them"), do it, P1 → P2 → P3, with the card below. If the user asks to see one task in full, show the same card:
 
 ```
 📋 [Task description]
