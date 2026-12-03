@@ -65,3 +65,7 @@ The personal vault's skills are the upstream of this repo's `plugins/dlcOS/skill
 - **Ambiguous cases wait for a batch decision** — if it's not clearly one of the above, don't port it; list each one in the session summary for Justin.
 
 Precedent: the 2026-09-04 audit fixed vault `weekly-review`/`monthly-review`/`end` commit-and-authorization doctrine but the product `weekly-review` kept `git add -A` mid-review until 2026-09-05 — exactly the drift this rule exists to prevent. Agents remain deliberately non-symlinked (`agents/CLAUDE.md`); this rule is about porting *doctrine*, not sharing files.
+
+## Client upgrades
+
+Existing clients upgrade by pasting `docs/upgrade-prompt.md` into their agent. That prompt reads the CHANGELOG, so every release that changes a starter template or needs a manual step must carry an **Upgrade note** in its CHANGELOG row.
