@@ -228,7 +228,15 @@ If a skill fails to discover: in Claude Code run `/reload-plugins` and retry; in
 
 **On Codex,** skip the `draft` check's subagent expectation — subagents don't exist there. The skill still runs; it does the drafting inline. Everything else behaves the same.
 
-**Verify:** all 7 core skills respond to invocation, and `/dlcOS` lists the add-ons. Document any oddities in the daily note for the coach to follow up on.
+**Feedback switches (Claude Code only; ask first).** Claude Code can send a whole session to Anthropic two ways: `/feedback` (also `/bug`, `/share`) sends the conversation with file contents and it is kept 5 years; after the "How is Claude doing?" rating, a follow-up can upload the transcript for 6 months (source: code.claude.com/docs/en/data-usage, checked 2026-12-04). Tell the client that in one sentence and offer to turn both off. On a yes, add these two keys to the `env` object in the client's user settings file (`~/.claude/settings.json`; create the file or the `env` object if missing, and keep everything already there):
+
+```json
+"env": { "DISABLE_FEEDBACK_COMMAND": "1", "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1" }
+```
+
+Read the file back and confirm it is still valid JSON. On a no, write nothing and note the answer in the daily. Recommend yes for any client who handles other people's confidential material. Skip this on Codex. On a Team or Enterprise plan the owner can also turn off **Rate chats** in Organization settings; it is unverified whether that reaches Claude Code, so it does not replace these two keys.
+
+**Verify:** all 7 core skills respond to invocation, and `/dlcOS` lists the add-ons; the feedback question was asked and, on a yes, both keys are in `~/.claude/settings.json`. Document any oddities in the daily note for the coach to follow up on.
 
 ### Stage 4a — Memory layers build
 
