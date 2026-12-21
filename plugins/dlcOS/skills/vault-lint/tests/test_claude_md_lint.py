@@ -27,7 +27,7 @@ class Lint(unittest.TestCase):
 
     def test_startup_load_chain(self):
         row = next(r for r in self.res["loads"] if r["folder"] == "Clients/Acme")
-        self.assertEqual(row["chain"], ["CLAUDE.md", "Clients/Acme/CLAUDE.md"])
+        self.assertEqual(row["chain"], ["AGENTS.md", "Clients/Acme/AGENTS.md"])
         total = sum(p["bytes"] for p in self.res["profiles"])
         self.assertEqual(row["bytes"], total)
 
@@ -40,17 +40,17 @@ class Lint(unittest.TestCase):
 
     def test_stale_inferred(self):
         self.assertEqual(len(self.by["inferred"]), 1)
-        fresh = L.check_inferred(L.Ctx(FIX.resolve(), None), [FIX / "CLAUDE.md"], dt.date(2026, 1, 20), 30)
+        fresh = L.check_inferred(L.Ctx(FIX.resolve(), None), [FIX / "AGENTS.md"], dt.date(2026, 1, 20), 30)
         self.assertEqual(fresh, [])
 
     def test_session_context_overfull(self):
-        self.assertEqual([f["path"] for f in self.by["sessions"]], ["CLAUDE.md"])
+        self.assertEqual([f["path"] for f in self.by["sessions"]], ["AGENTS.md"])
 
     def test_story_section_flagged(self):
-        acme = next(p for p in self.res["profiles"] if p["path"].endswith("Acme/CLAUDE.md"))
+        acme = next(p for p in self.res["profiles"] if p["path"].endswith("Acme/AGENTS.md"))
         self.assertEqual(acme["story_sections"], ["The invoice bug"])
         self.assertGreater(acme["story_share"], 0.3)
-        root = next(p for p in self.res["profiles"] if p["path"] == "CLAUDE.md")
+        root = next(p for p in self.res["profiles"] if p["path"] == "AGENTS.md")
         self.assertEqual(root["story_sections"], [])
 
     def test_duplicate_rule(self):

@@ -36,6 +36,7 @@ from urllib.parse import unquote
 EXCLUDE_DIRS = {"node_modules", ".git", ".venv", "venv", "dist", "build", ".next", "vendor",
                 "__pycache__", "worktrees", ".obsidian", "archive", "Archive", "completed"}
 INSTRUCTION_NAMES = ("CLAUDE.md", "AGENTS.md")
+IMPORT_STUBS = {"@AGENTS.md", "@AGENTS.md\n\nEdit AGENTS.md in this folder. This file imports it for Claude Code."}
 PATTERN_MARKERS = ("YYYY", "*", "<", ">", "…", "...", "{", "$", "XX", "M-DD", "[")
 RUNTIME_SUFFIXES = (".flag", ".lock", ".env", ".log", ".sqlite", ".db")
 
@@ -96,7 +97,11 @@ def list_files(root: Path) -> list[str]:
 
 
 def find_instruction_files(root: Path, files: list[str]) -> list[Path]:
-    return sorted(root / f for f in files if Path(f).name in INSTRUCTION_NAMES)
+    paths = {root / f for f in files if Path(f).name in INSTRUCTION_NAMES}
+    return sorted(p for p in paths if not (
+        p.name == "CLAUDE.md" and p.with_name("AGENTS.md") in paths
+        and p.read_text(encoding="utf-8", errors="replace").strip() in IMPORT_STUBS
+    ))
 
 
 def split_sections(text: str) -> list[tuple[str, str]]:
@@ -128,14 +133,17 @@ def profile_file(ctx: Ctx, path: Path, top: int = 3) -> dict:
 
 
 def startup_loads(ctx: Ctx, mds: list[Path]) -> list[dict]:
-    sizes = {p.parent: p.stat().st_size for p in mds if p.name == "CLAUDE.md"}
+    # Preserve the Claude startup chain for legacy folders with independent rules in both files.
+    by_folder = {p.parent: p for p in mds}
+    by_folder.update((p.parent, p) for p in mds if p.name == "CLAUDE.md")
+    sizes = {folder: path.stat().st_size for folder, path in by_folder.items()}
     gbytes = ctx.global_md.stat().st_size if ctx.global_md and ctx.global_md.exists() else 0
     rows = []
     for folder in sizes:
         chain, total, d = [], gbytes, folder
         while True:
             if d in sizes:
-                chain.append(ctx.rel(d / "CLAUDE.md"))
+                chain.append(ctx.rel(by_folder[d]))
                 total += sizes[d]
             if d == ctx.root or ctx.root not in d.parents:
                 break
