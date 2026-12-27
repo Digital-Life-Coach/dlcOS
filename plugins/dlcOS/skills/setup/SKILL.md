@@ -65,7 +65,7 @@ Set `${MARKETPLACE_ROOT}` to whichever of the above resolves, and derive `${TEMP
 
 **`templates/` lives in the same place, and for the same reason.** Every template the wizard copies (`claude-md-starter.md`, `agents-md-starter.md`, `START-HERE.md`, `about-me.md`, `settings-memory-block.md`, `chatgpt-memory-export-prompt.md`, `voice.md`, `setup-checklist.md`, `action/`, `inbox/`) resolves against `${TEMPLATES}`. Anywhere the wizard plan says `templates/<x>`, read it as `${TEMPLATES}/<x>`. The plugin cache has no `templates/` directory at all, on either harness — a copy from there fails, and on a live run it fails silently mid-stage.
 
-**On a fresh Mac, `/plugin marketplace add` / `/plugin install` will not run from inside the Claude desktop app at all — this is not optional.** Confirmed on Ted Humphrey's onboarding call (2026-08-18): the desktop app has no way to install plugins itself, so the coach has to run the install from a terminal, which on a Mac that's never had developer tools means installing three things first, in order:
+**On a fresh Mac, `/plugin marketplace add` / `/plugin install` will not run from inside the Claude desktop app at all — this is not optional.** Confirmed on a client onboarding call: the desktop app has no way to install plugins itself, so the coach has to run the install from a terminal, which on a Mac that's never had developer tools means installing three things first, in order:
 
 ```
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"

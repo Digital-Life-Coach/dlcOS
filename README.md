@@ -1,6 +1,6 @@
 # dlcOS — The Digital Life Coach OS
 
-Private Claude Code plugin marketplace for [MacCog](https://maccog.com) AI Coaching clients.
+Claude Code plugin marketplace for [MacCog](https://maccog.com) AI Coaching clients. The code is public so clients can install it; the license limits use to active clients.
 
 This repository ships an opinionated set of Claude Code skills **and subagents** that give clients a working AI-augmented workflow on day one — file-based GTD, plan handoff between sessions, weekly review, a setup wizard that walks through onboarding, and a small fleet of agents for drafting, vault search, web research, and vault health.
 
